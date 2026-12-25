@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Sharifa</title>
+<style>
+  :root { --gold:#d4af37; --rose:#e0245e; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#07030a; color:#f5e6d3; font-family: Georgia, 'Times New Roman', serif;
+    overflow-x:hidden; min-height:100vh;
+  }
+  #bg { position:fixed; inset:0; z-index:0; }
+  .gate {
+    position:fixed; inset:0; z-index:10; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; background:rgba(7,3,10,.92);
+    transition: opacity 1.4s ease, visibility 1.4s;
+  }
+  .gate.hide { opacity:0; visibility:hidden; }
+  .gate h2 { font-weight:300; letter-spacing:4px; margin-bottom:30px; color:var(--gold); }
+  .btn {
+    background:linear-gradient(135deg,#8b1538,#e0245e,#d4af37);
+    border:none; color:#fff; padding:16px 40px; font-size:18px; border-radius:50px;
+    cursor:pointer; letter-spacing:1px; box-shadow:0 0 30px rgba(224,36,94,.5);
+    transition: transform .3s, box-shadow .3s; font-family:inherit;
+  }
+  .btn:hover { transform:scale(1.07); box-shadow:0 0 50px rgba(212,175,55,.7); }
+  main { position:relative; z-index:2; text-align:center; padding:60px 20px 40px; }
+  h1 {
+    font-size:clamp(40px,8vw,84px); font-weight:300; letter-spacing:6px;
+    background:linear-gradient(90deg,#d4af37,#fff3c4,#e0245e,#d4af37);
+    background-size:300% auto; -webkit-background-clip:text; color:transparent;
+    animation: shine 6s linear infinite, glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes shine { to { background-position:300% center; } }
+  @keyframes glow { from { filter:drop-shadow(0 0 8px rgba(212,175,55,.3)); } to { filter:drop-shadow(0 0 22px rgba(224,36,94,.6)); } }
+  .sub { margin-top:14px; font-style:italic; color:#c9b8a8; font-size:20px; }
+  #bouquet { display:block; margin:20px auto 0; max-width:100%; height:420px; }
+  .letter {
+    max-width:620px; margin:30px auto; line-height:1.9; font-size:19px;
+    border:1px solid rgba(212,175,55,.35); padding:30px; border-radius:18px;
+    background:rgba(255,255,255,.03); backdrop-filter:blur(6px);
+  }
+  .code-box {
+    max-width:760px; margin:50px auto 0; background:#0d0a12; border:1px solid #2a2233;
+    border-radius:12px; text-align:left; font-family:'Courier New', monospace;
+    font-size:15px; box-shadow:0 0 40px rgba(224,36,94,.15); overflow:hidden;
+  }
+  .code-bar { background:#1a1424; padding:10px 16px; color:#888; font-size:13px; }
+  .code-box pre { padding:20px; color:#9ef0c5; white-space:pre-wrap; min-height:260px; line-height:1.7; }
+  .kw { color:#ff79c6; } .str { color:#f1fa8c; } .num { color:#bd93f9; }
+  #musicBtn {
+    position:fixed; bottom:20px; right:20px; z-index:20; display:none;
+    padding:10px 18px; font-size:14px;
+  }
+  footer { text-align:center; padding:30px; color:#8a7a6a; font-size:14px; }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="gate" id="gate">
+  <h2>A GIFT FOR YOU</h2>
+  <button class="btn" id="startBtn">افتحي الهدية</button>
+</div>
+
+<main id="content" style="opacity:0; transition:opacity 2s;">
+  <h1 id="title">Sharifa Alhajri</h1>
+  <p class="sub">Every star in this sky is a reason I think of you.</p>
+  <canvas id="bouquet" width="600" height="420"></canvas>
+
+  <div class="letter">
+    Sharifa,<br><br>
+    You are the most beautiful part of my days. Every rose here is a small piece of what I feel,
+    and every petal falling is a moment I wish I could hold on to forever.<br><br>
+    Forever yours,<br>
+    <span style="color:var(--gold)">Badr Alshamri</span>
+  </div>
+
+  <div class="code-box">
+    <div class="code-bar">love_for_sharifa.py</div>
+    <pre id="code"></pre>
+  </div>
+</main>
+
+<footer>Made with love</footer>
+
+<div id="ytWrap" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;"></div>
+<button class="btn" id="musicBtn">♪ إيقاف</button>
+
+<script>
+  const HER_NAME = "Sharifa Alhajri";
+  const YOUR_NAME = "Badr Alshamri";
+  const YT_ID = "j-00rAyXn-U";
+  document.getElementById('title').textContent = HER_NAME;
+
+  // ---------- Background canvas: stars, petals, hearts ----------
+  const bg = document.getElementById('bg');
+  const ctx = bg.getContext('2d');
+  let W, H;
+  function resize(){ W = bg.width = innerWidth; H = bg.height = innerHeight; }
+  addEventListener('resize', resize); resize();
+
+  const stars = Array.from({length:220}, () => ({
+    x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.4+0.2, t: Math.random()*Math.PI*2
+  }));
+  const petals = Array.from({length:40}, () => newPetal(true));
+  const hearts = [];
+
+  function newPetal(initial){
+    return { x:Math.random()*W, y: initial ? Math.random()*H : -20,
+      s: Math.random()*8+6, vy: Math.random()*0.8+0.4, vx: Math.random()*0.6-0.3,
+      rot: Math.random()*Math.PI*2, vr: Math.random()*0.02-0.01 };
+  }
+  function drawHeart(x,y,s,a){
+    ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.scale(s,s);
+    ctx.beginPath(); ctx.moveTo(0,0);
+    ctx.bezierCurveTo(0,-3,-5,-8,-10,-3);
+    ctx.bezierCurveTo(-15,4,0,10,0,16);
+    ctx.bezierCurveTo(0,10,15,4,10,-3);
+    ctx.bezierCurveTo(5,-8,0,-3,0,0);
+    ctx.fillStyle='#e0245e'; ctx.fill(); ctx.restore();
+  }
+
+  function frame(){
+    ctx.fillStyle='rgba(7,3,10,0.35)'; ctx.fillRect(0,0,W,H);
+
+    for(const s of stars){
+      s.t += 0.02;
+      ctx.globalAlpha = 0.5 + Math.sin(s.t)*0.5;
+      ctx.fillStyle='#fff8e7';
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for(const p of petals){
+      p.y += p.vy; p.x += p.vx + Math.sin(p.y/40)*0.5; p.rot += p.vr;
+      if(p.y > H+20) Object.assign(p, newPetal(false));
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle='rgba(224,36,94,0.55)';
+      ctx.beginPath(); ctx.ellipse(0,0,p.s,p.s*0.55,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    if(Math.random() < 0.06) hearts.push({x:Math.random()*W, y:H+20, s:Math.random()*0.8+0.6, a:1});
+    for(let i=hearts.length-1;i>=0;i--){
+      const h = hearts[i]; h.y -= 1.2; h.x += Math.sin(h.y/30)*0.6; h.a -= 0.003;
+      if(h.a<=0 || h.y<-20){ hearts.splice(i,1); continue; }
+      drawHeart(h.x,h.y,h.s,h.a);
+    }
+    requestAnimationFrame(frame);
+  }
+  ctx.fillStyle='#07030a'; ctx.fillRect(0,0,W,H);
+  frame();
+
+  // ---------- Rose bouquet ----------
+  const bq = document.getElementById('bouquet');
+  const bctx = bq.getContext('2d');
+  let t = 0;
+
+  function rose(x,y,r,sway){
+    bctx.save(); bctx.translate(x+sway,y);
+    const layers = [
+      {k:1.0, c1:'#6b0f24', c2:'#c81e4a'},
+      {k:0.75, c1:'#9b1c3c', c2:'#ff4d7a'},
+      {k:0.5, c1:'#c8284f', c2:'#ffb3c6'},
+      {k:0.25, c1:'#ffd1dc', c2:'#fff0f3'}
+    ];
+    for(const L of layers){
+      const rr = r*L.k;
+      const g = bctx.createRadialGradient(0,-rr*0.2,rr*0.1,0,0,rr);
+      g.addColorStop(0,L.c2); g.addColorStop(1,L.c1);
+      bctx.fillStyle=g;
+      bctx.beginPath(); bctx.arc(0,0,rr,0,Math.PI*2); bctx.fill();
+      bctx.strokeStyle='rgba(60,0,15,0.35)'; bctx.lineWidth=1; bctx.stroke();
+    }
+    bctx.restore();
+  }
+
+  function leaf(x,y,angle,len){
+    bctx.save(); bctx.translate(x,y); bctx.rotate(angle);
+    const g = bctx.createLinearGradient(0,0,len,0);
+    g.addColorStop(0,'#1f5c3a'); g.addColorStop(1,'#4caf7a');
+    bctx.fillStyle=g;
+    bctx.beginPath(); bctx.moveTo(0,0);
+    bctx.quadraticCurveTo(len*0.5,-len*0.3,len,0);
+    bctx.quadraticCurveTo(len*0.5,len*0.3,0,0);
+    bctx.fill(); bctx.restore();
+  }
+
+  function drawBouquet(){
+    bctx.clearRect(0,0,bq.width,bq.height);
+    const sway = Math.sin(t)*4;
+    // stems
+    bctx.lineWidth=3; bctx.strokeStyle='#2e7d4f';
+    [[220,300,260,400],[300,300,300,410],[380,300,340,400]].forEach(([x1,y1,x2,y2])=>{
+      bctx.beginPath(); bctx.moveTo(x1,y1);
+      bctx.quadraticCurveTo((x1+x2)/2+sway, (y1+y2)/2, x2, y2); bctx.stroke();
+    });
+    // leaves
+    leaf(260,360,-0.6,90); leaf(340,360,Math.PI+0.6,90);
+    leaf(300,380,-1.2,70); leaf(300,380,-2.0,70);
+    // roses
+    rose(220,240,55,sway*0.5);
+    rose(380,240,55,-sway*0.5);
+    rose(300,190,75,sway);
+    t += 0.02;
+    requestAnimationFrame(drawBouquet);
+  }
+  drawBouquet();
+
+  // ---------- Typing code block ----------
+  const codeLines = [
+    '<span class="kw">from</span> stars <span class="kw">import</span> sky',
+    '<span class="kw">from</span> time <span class="kw">import</span> sleep',
+    '',
+    'name = <span class="str">"Sharifa"</span>',
+    '',
+    '<span class="kw">for</span> day <span class="kw">in</span> range(<span class="num">365</span>):',
+    '    sky.shine(name, love=<span class="kw">True</span>)',
+    '    sleep(<span class="num">1</span>)',
+    '',
+    'print(<span class="str">"Every day, I choose you."</span>)',
+    'print(<span class="str">"- Badr Alshamri"</span>)'
+  ];
+  const codeEl = document.getElementById('code');
+  let li = 0, ci = 0, plain = '';
+  // Type plain text but render with the same spans for the first colored version
+  function typeCode(){
+    if(li >= codeLines.length) return;
+    const raw = codeLines[li].replace(/<[^>]+>/g,'');
+    if(ci <= raw.length){
+      codeEl.innerHTML = codeLines.slice(0,li).join('\n') + (li?'\n':'') + raw.slice(0,ci) + '<span style="opacity:.6">█</span>';
+      ci++;
+      setTimeout(typeCode, 28);
+    } else {
+      li++; ci = 0;
+      setTimeout(typeCode, 200);
+    }
+  }
+  // Show colored lines after typing finishes
+  function finishCode(){ codeEl.innerHTML = codeLines.join('\n'); }
+
+  // ---------- Gate + music ----------
+  document.getElementById('startBtn').onclick = () => {
+    document.getElementById('gate').classList.add('hide');
+    document.getElementById('content').style.opacity = 1;
+
+    const b = document.getElementById('musicBtn');
+    b.style.display = 'block';
+    const embed = `https://www.youtube.com/embed/${YT_ID}?autoplay=1&loop=1&playlist=${YT_ID}`;
+    const wrap = document.getElementById('ytWrap');
+    const iframeHTML = `<iframe width="1" height="1" src="${embed}" allow="autoplay; encrypted-media" frameborder="0"></iframe>`;
+    wrap.innerHTML = iframeHTML;
+    b.textContent = '♪ إيقاف';
+    b.onclick = () => {
+      if(wrap.innerHTML){ wrap.innerHTML = ''; b.textContent = '♪ تشغيل'; }
+      else { wrap.innerHTML = iframeHTML; b.textContent = '♪ إيقاف'; }
+    };
+
+    setTimeout(()=>{ typeCode(); setTimeout(finishCode, 0); }, 1200);
+  };
+</script>
+</body>
+</html>
